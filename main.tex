@@ -2,6 +2,8 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath}
 \usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{automata, positioning}
 
 \title{Muller and Rabin Automata: A Survey of Theory and Applications}
 \author{Kevin Bell}
@@ -26,6 +28,30 @@ Another practical application involves network protocol verification. Muller aut
 Further, Muller and Rabin automata underpin the verification tools for temporal logics used in specifying properties of distributed systems, such as the correctness of leader election algorithms in distributed computing. This verification is essential for ensuring system consistency and fault tolerance (Kupferman \& Vardi, 2001).
 
 The ongoing research continues to refine these automata to address scalability and complexity issues inherent in large-scale industrial applications. Recent advances in symbolic automata representation and machine-learning-based optimization techniques offer promising improvements in automata efficiency and practical applicability in real-world verification tasks. Moreover, emerging trends involve integrating these automata into automated software testing frameworks, thereby expanding their utility beyond traditional verification tasks.
+
+\section*{Example: Muller Automaton for Infinitely Often Event}
+
+Consider a Muller automaton over the alphabet \( \Sigma = \{a, b\} \) with the goal of recognizing all infinite words in which the event \( a \) occurs infinitely often.
+
+\begin{center}
+\begin{tikzpicture}[shorten >=1pt, node distance=3cm, on grid, auto]
+  \node[state, initial] (q0) {$q_0$};
+  \node[state, right=of q0] (q1) {$q_1$};
+  \path[->]
+    (q0) edge[loop above] node {b} (q0)
+         edge[bend left] node {a} (q1)
+    (q1) edge[loop above] node {a,b} (q1)
+         edge[bend left] node {b} (q0);
+\end{tikzpicture}
+\end{center}
+
+The automaton works as follows:
+\begin{itemize}
+    \item Whenever \( a \) is read from state \( q_0 \), it moves to \( q_1 \).
+    \item From \( q_1 \), any symbol keeps the automaton at \( q_1 \), unless a \( b \) is read, which can move it back to \( q_0 \).
+\end{itemize}
+
+The Muller acceptance condition is \( \mathcal{F} = \{ \{q_1\} \} \): the automaton accepts exactly those infinite words where \( q_1 \) is visited infinitely often, which happens if and only if \( a \) occurs infinitely often in the word. This property is common, for example, in model checking for liveness: verifying that a certain process or resource is guaranteed to be available infinitely often in a concurrent system.
 
 In conclusion, Muller and Rabin automata provide foundational frameworks for modeling infinite behaviors in computational systems, significantly influencing the reliability and correctness of software and hardware systems. Continued advancements promise even greater impacts in verification methodologies and industrial applications.
 
